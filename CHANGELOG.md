@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+
+- Added native page-to-page View Transition API animations with a reduced-motion and browser-support fallback.
+- Added keyboard shortcuts for Study Log search, quickly logging a session, and dismissing open panels.
+- Made the Reduce motion setting functional and persistent, while preserving the operating system preference as the first-launch default.
+- Updated progress bars to animate with transforms instead of width changes.
+- Added restrained staggered entrances for session, task, subject and log rows.
+- Refined focus-timer motion and keyboard focus feedback.
+- Added GitHub Actions checks for TypeScript and the production build.
+- Updated the README to match the tracked source layout, actual Google Fonts usage and automated checks.
+
 ## 1.0.0
 
 - Finalized the MagicPath dashboard design as a responsive React + TypeScript application.

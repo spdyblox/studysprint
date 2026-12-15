@@ -156,7 +156,8 @@ body {
 }
 
 .ss-nav-item:hover {
-  padding-left: 15px;
+  padding-left: 12px;
+  transform: translateX(2px);
   background: rgba(255, 255, 255, 0.62);
 }
 
@@ -577,5 +578,258 @@ body {
   .ss-session-row:hover,
   .ss-brand:hover {
     transform: none !important;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   StudySprint 1.2 interaction layer
+   - Native SPA view transitions where supported, with a graceful fallback.
+   - Transform/opacity-first motion to keep the interface responsive on phones.
+   - A user-controlled reduced-motion preference is persisted locally.
+   -------------------------------------------------------------------------- */
+
+.ss-content {
+  view-transition-name: ss-content;
+}
+
+:root:active-view-transition .ss-content .ss-page-enter {
+  animation: none !important;
+}
+
+::view-transition-group(ss-content) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+::view-transition-old(ss-content) {
+  animation: ss-route-out 130ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(ss-content) {
+  animation: ss-route-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes ss-route-out {
+  to {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.996);
+  }
+}
+
+@keyframes ss-route-in {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Progress fills use transforms instead of animating layout width. */
+.ss-progress {
+  isolation: isolate;
+}
+
+.ss-progress-fill {
+  width: 100%;
+  transform: scaleX(var(--ss-progress, 0));
+  transform-origin: left center;
+  transition: transform 620ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Light stagger gives lists a sense of arrival without delaying interaction. */
+.ss-session-row,
+.ss-task-row,
+.ss-subject-tile,
+.ss-log-row {
+  animation: ss-row-arrive 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.ss-session-row:nth-child(2),
+.ss-task-row:nth-child(2),
+.ss-subject-tile:nth-child(2),
+.ss-log-row:nth-child(2) { animation-delay: 35ms; }
+
+.ss-session-row:nth-child(3),
+.ss-task-row:nth-child(3),
+.ss-subject-tile:nth-child(3),
+.ss-log-row:nth-child(3) { animation-delay: 70ms; }
+
+.ss-session-row:nth-child(4),
+.ss-task-row:nth-child(4),
+.ss-subject-tile:nth-child(4),
+.ss-log-row:nth-child(4) { animation-delay: 105ms; }
+
+.ss-session-row:nth-child(5),
+.ss-task-row:nth-child(5),
+.ss-subject-tile:nth-child(5),
+.ss-log-row:nth-child(5) { animation-delay: 140ms; }
+
+.ss-session-row:nth-child(6),
+.ss-task-row:nth-child(6),
+.ss-subject-tile:nth-child(6),
+.ss-log-row:nth-child(6) { animation-delay: 175ms; }
+
+@keyframes ss-row-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* A calm breathing cue only while a focus interval is actively running. */
+.ss-timer-ring.running {
+  animation: ss-focus-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes ss-focus-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.012); }
+}
+
+/* Touch and keyboard feedback. */
+.ss-app button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ss-app button:active {
+  transform: scale(0.975);
+}
+
+.ss-nav-item:hover {
+  padding-left: 12px;
+  transform: translateX(2px);
+}
+
+.ss-nav-item:focus-visible,
+.ss-toolbar-button:focus-visible,
+.ss-button:focus-visible,
+.ss-mobile-tabs button:focus-visible,
+.ss-mobile-more-row:focus-visible,
+.ss-icon-button:focus-visible,
+.ss-text-button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.5);
+  outline-offset: 3px;
+}
+
+/* The settings toggle is an actual control, not just a read-only label. */
+.ss-reduce-motion .ss-ambient-canvas *,
+.ss-reduce-motion .ss-page-enter,
+.ss-reduce-motion .ss-card,
+.ss-reduce-motion .ss-session-row,
+.ss-reduce-motion .ss-task-row,
+.ss-reduce-motion .ss-subject-tile,
+.ss-reduce-motion .ss-log-row,
+.ss-reduce-motion .ss-button,
+.ss-reduce-motion .ss-nav-item,
+.ss-reduce-motion .ss-timer-ring,
+.ss-reduce-motion .ss-progress-fill,
+.ss-reduce-motion .ss-toast,
+.ss-reduce-motion .ss-mobile-more {
+  animation: none !important;
+  transition: none !important;
+}
+
+.ss-reduce-motion .ss-content {
+  view-transition-name: none;
+}
+
+@media (max-width: 700px) {
+  .ss-session-row,
+  .ss-task-row,
+  .ss-subject-tile,
+  .ss-log-row {
+    animation-duration: 300ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ss-content {
+    view-transition-name: none;
+  }
+
+  .ss-ambient-canvas *,
+  .ss-metric,
+  .ss-chart-bar,
+  .ss-session-row,
+  .ss-task-row,
+  .ss-subject-tile,
+  .ss-log-row,
+  .ss-timer-ring.running {
+    animation: none !important;
+  }
+
+  .ss-card,
+  .ss-button,
+  .ss-nav-item,
+  .ss-session-row,
+  .ss-task-row,
+  .ss-subject-tile,
+  .ss-log-row,
+  .ss-brand,
+  .ss-progress-fill {
+    transition: none !important;
+  }
+}
+
+
+/* A quick, restrained light sweep on the primary action. */
+.ss-button.primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ss-button.primary::after {
+  content: "";
+  position: absolute;
+  inset: -30% auto -30% -48%;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  transition: transform 760ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ss-button.primary:hover::after {
+  transform: translateX(470%) skewX(-18deg);
+}
+
+.ss-hero-abstract {
+  transform-origin: center;
+  animation: ss-hero-art-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes ss-hero-art-drift {
+  from { transform: translate3d(-0.35%, -0.5%, 0) scale(1); }
+  to { transform: translate3d(0.45%, 0.55%, 0) scale(1.012); }
+}
+
+.ss-reduce-motion button:active {
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-button.primary::after,
+  .ss-hero-abstract {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
+  ::view-transition-old(ss-content),
+  ::view-transition-new(ss-content) {
+    animation: none !important;
   }
 }
