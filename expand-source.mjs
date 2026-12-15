@@ -17,10 +17,11 @@ const temporaryArchive = path.join(root, '.studysprint-source.tar.gz');
 let archiveToExtract = embeddedArchive;
 
 try {
-  // Prefer the committed archive. The chunked fallback supports text-only exports.
+  // Prefer the committed archive. The chunked fallback supports exports where
+  // a file uploader omitted the binary archive but retained text-safe chunks.
   if (!existsSync(embeddedArchive)) {
     const files = readdirSync(chunksDirectory)
-      .filter((name) => name.startsWith('part-') && name.endsWith('.txt'))
+      .filter((name) => /^part-\d{2}\.txt$/.test(name))
       .sort();
 
     if (files.length === 0) {

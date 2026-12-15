@@ -1,6 +1,6 @@
-# StudySprint 1.0
+# StudySprint 1.1
 
-A responsive, local-first study planner built for the IAIB 2026 StudySprint brief. It runs entirely in the browser: no account, server, database, API key or third-party runtime service is required.
+A responsive, local-first study planner with a warm cream visual refresh, glossy StudySprint branding, mobile-first refinements and a first-load intro animation. Built for the IAIB 2026 StudySprint brief. It runs entirely in the browser: no account, server, database, API key or third-party runtime service is required.
 
 ## Run locally
 
@@ -23,6 +23,14 @@ Create a production build with `npm run build`; Vite writes the static site to `
 | **F6 · Smart alerts** | Science inactivity alert appears after three or more days without a Science session (or when none has been logged); a separate alert calculates the exact time remaining to the weekly target. Both recalculate from saved data. |
 
 **Rolling week:** today and the six preceding calendar days, not Monday–Sunday. The app uses the device's local calendar date.
+
+## Visual refresh 1.1
+
+- Uses the supplied glossy StudySprint logo in the desktop sidebar, mobile header, sidebar footer, favicon and first-load intro.
+- Warm cream gradient with a subtle grain texture and restrained blue/gold accents.
+- Larger system sans-serif type using the native SF Pro stack where available, with sensible Windows/Android fallbacks.
+- More generous mobile tap targets, safe-area-aware bottom navigation, larger headings and roomier content spacing.
+- First-load logo reveal and page entrance motion; respects reduced-motion preferences.
 
 ## Additional features
 
@@ -55,4 +63,4 @@ No external runtime API, analytics, font CDN, authentication service or cloud da
 
 ## Release notes
 
-See [CHANGELOG.md](./CHANGELOG.md) for the 1.0.0 release summary.
+See [CHANGELOG.md](./CHANGELOG.md) for release notes.
