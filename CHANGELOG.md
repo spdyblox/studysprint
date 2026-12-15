@@ -8,7 +8,8 @@
 - Updated progress bars to animate with transforms instead of width changes.
 - Added restrained staggered entrances for session, task, subject and log rows.
 - Refined focus-timer motion and keyboard focus feedback.
-- Updated the README to match the tracked source layout and the actual Google Fonts usage.
+- Added GitHub Actions checks for TypeScript and the production build.
+- Updated the README to match the tracked source layout, actual Google Fonts usage and automated checks.
 
 ## 1.0.0
 
