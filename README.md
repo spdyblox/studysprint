@@ -49,7 +49,7 @@ Do not enter passwords, API keys, or sensitive personal information.
 - **TypeScript:** source language and static typing.
 - **Vite 6:** development server and production static build.
 - **Node.js and npm:** local build tooling and package management.
-- **Browser `localStorage`:** on-device persistence; no database or remote service.
+- **Browser APIs:** `localStorage` for on-device persistence, the View Transition API for supported route changes, and `matchMedia` for system motion preferences.
 - **GitHub:** public source repository and version history.
 - **Vercel:** static hosting and production deployment.
 
