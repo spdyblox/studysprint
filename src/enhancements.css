@@ -816,7 +816,7 @@ body {
   to { transform: translate3d(0.45%, 0.55%, 0) scale(1.012); }
 }
 
-.ss-reduce-motion .ss-app button:active {
+.ss-reduce-motion button:active {
   transform: none !important;
 }
 
