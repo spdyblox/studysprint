@@ -1,4 +1,4 @@
-# StudySprint 1.0
+# StudySprint 1.2
 
 A responsive, local-first study planner built for the IAIB 2026 StudySprint brief. It runs entirely in the browser: no account, server, database, API key or third-party runtime service is required.
 
@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Create a production build with `npm run build`; Vite writes the static site to `dist/`. The exported React and CSS source is bundled in `source-bundle.tar.gz` and restored automatically by `expand-source.mjs` before development, build or preview. The restored `src/` files are the normal editable source files. If a file uploader omits the archive, the script can also restore it from the optional text-safe files in `source-chunks/`.
+Create a production build with `npm run build`; Vite writes the static site to `dist/`. The application is built directly from the tracked files in `src/`; no archive extraction step is required.
 
 ## IAIB mandatory-feature checklist
 
@@ -30,7 +30,9 @@ Create a production build with `npm run build`; Vite writes the static site to `
 - Study timer and focus/break timer.
 - Daily task list, streaks, goals, subject insights and revision notes.
 - Local JSON backup export/import.
-- Optional dark appearance and exam countdown.
+- Optional dark appearance, a persisted reduced-motion preference, and an exam countdown.
+- Keyboard shortcuts: `Ctrl/⌘ + K` or `/` to open Study Log search, `N` to log a session, and `Esc` to close open panels.
+- Smooth page transitions on browsers that support the View Transition API, with a CSS fallback on other browsers.
 - Starter sample records are clearly labelled as fictional and can be removed. No real personal details are included.
 
 ## Data and privacy
@@ -51,8 +53,14 @@ Do not enter passwords, API keys, or sensitive personal information.
 - **GitHub:** public source repository and version history.
 - **Vercel:** static hosting and production deployment.
 
-No external runtime API, analytics, font CDN, authentication service or cloud database is used.
+No external runtime API, analytics, authentication service or cloud database is used. The page currently loads DM Sans, Plus Jakarta Sans and JetBrains Mono from Google Fonts; system font fallbacks remain in place if that service is unavailable.
+
+## Motion and accessibility
+
+The workspace follows the operating system's reduced-motion preference by default. A separate **Settings → Reduce motion** switch lets each browser profile turn non-essential motion off; that preference is saved locally. Route transitions use the browser View Transition API when available and fall back to the regular page entrance animation otherwise.
+
+Most interface movement uses transform and opacity rather than changing layout dimensions. This follows current browser performance guidance for keeping animations responsive, particularly on phones.
 
 ## Release notes
 
-See [CHANGELOG.md](./CHANGELOG.md) for the 1.0.0 release summary.
+See [CHANGELOG.md](./CHANGELOG.md) for the 1.0.0 and 1.2.0 release summaries.
