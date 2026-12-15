@@ -742,10 +742,6 @@ body {
 }
 
 @media (max-width: 700px) {
-  .ss-content {
-    view-transition-name: none;
-  }
-
   .ss-session-row,
   .ss-task-row,
   .ss-subject-tile,
@@ -784,5 +780,56 @@ body {
   .ss-brand,
   .ss-progress-fill {
     transition: none !important;
+  }
+}
+
+
+/* A quick, restrained light sweep on the primary action. */
+.ss-button.primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ss-button.primary::after {
+  content: "";
+  position: absolute;
+  inset: -30% auto -30% -48%;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  transition: transform 760ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ss-button.primary:hover::after {
+  transform: translateX(470%) skewX(-18deg);
+}
+
+.ss-hero-abstract {
+  transform-origin: center;
+  animation: ss-hero-art-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes ss-hero-art-drift {
+  from { transform: translate3d(-0.35%, -0.5%, 0) scale(1); }
+  to { transform: translate3d(0.45%, 0.55%, 0) scale(1.012); }
+}
+
+.ss-reduce-motion .ss-app button:active {
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-button.primary::after,
+  .ss-hero-abstract {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
+  ::view-transition-old(ss-content),
+  ::view-transition-new(ss-content) {
+    animation: none !important;
   }
 }
