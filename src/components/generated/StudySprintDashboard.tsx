@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import "./StudySprintDashboard.css";
 
 type Page = "overview" | "space" | "plan" | "tracker" | "log" | "goals" | "insights" | "focus" | "settings";
@@ -129,6 +130,7 @@ type WorkspaceSnapshot = {
   weeklyGoal: number;
   dailyGoal: number;
   dark: boolean;
+  reduceMotion: boolean;
   notes: Record<string, string>;
   examDate: string;
   showSample: boolean;
@@ -183,6 +185,10 @@ function readWorkspaceSnapshot(): WorkspaceSnapshot | null {
       weeklyGoal: Number.isFinite(preferences.weeklyGoal) ? Math.min(50, Math.max(1, preferences.weeklyGoal)) : 8,
       dailyGoal: Number.isFinite(preferences.dailyGoal) ? Math.min(360, Math.max(15, preferences.dailyGoal)) : 90,
       dark: Boolean(preferences.dark),
+      reduceMotion:
+        typeof preferences.reduceMotion === "boolean"
+          ? preferences.reduceMotion
+          : typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       notes: data.notes && typeof data.notes === "object" && !Array.isArray(data.notes) ? data.notes : {},
       examDate:
         typeof preferences.examDate === "string" && isValidDateKey(preferences.examDate)
@@ -521,11 +527,19 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
 }
 
 function Progress({ value, color = "blue" }: { value: number; color?: string }) {
+  const progress = Math.max(0, Math.min(100, value)) / 100;
   return (
-    <div className="ss-progress">
+    <div
+      className="ss-progress"
+      role="progressbar"
+      aria-label="Progress"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(progress * 100)}
+    >
       <span
         className={`ss-progress-fill ${color}`}
-        style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
+        style={{ "--ss-progress": progress } as React.CSSProperties}
       />
     </div>
   );
@@ -542,6 +556,11 @@ export const StudySprintDashboard = () => {
   const [weeklyGoal, setWeeklyGoal] = useState(() => savedWorkspace?.weeklyGoal ?? 8);
   const [dailyGoal, setDailyGoal] = useState(() => savedWorkspace?.dailyGoal ?? 90);
   const [dark, setDark] = useState(() => savedWorkspace?.dark ?? false);
+  const [reduceMotion, setReduceMotion] = useState(
+    () =>
+      savedWorkspace?.reduceMotion ??
+      (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
   const [sessionModal, setSessionModal] = useState(false);
   const [editSession, setEditSession] = useState<Session | null>(null);
   const [taskModal, setTaskModal] = useState(false);
@@ -576,18 +595,18 @@ export const StudySprintDashboard = () => {
           tasks,
           notes,
           showSample,
-          preferences: { weeklyGoal, dailyGoal, dark, examDate },
+          preferences: { weeklyGoal, dailyGoal, dark, examDate, reduceMotion },
         }),
       );
     } catch (error) {
       console.error("StudySprint could not save this workspace.", error);
       setToast("Browser storage is full. Export a backup or remove older entries.");
     }
-  }, [sessions, tasks, notes, showSample, weeklyGoal, dailyGoal, dark, examDate]);
+  }, [sessions, tasks, notes, showSample, weeklyGoal, dailyGoal, dark, examDate, reduceMotion]);
 
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#13151b" : "#FAF4E6");
+    if (meta) meta.setAttribute("content", dark ? "#13151b" : "#ffecd2");
   }, [dark]);
 
   useEffect(() => {
@@ -611,10 +630,45 @@ export const StudySprintDashboard = () => {
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSessionModal(false);
+        setEditSession(null);
+        setTaskModal(false);
+        setPromptOpen(false);
+        setMobileMore(false);
+        setSearchOpen(false);
+        setSearch("");
+        return;
+      }
+
+      const target = event.target;
+      const isEditingText =
+        target instanceof HTMLElement &&
+        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setPage("log");
+        setMobileMore(false);
         setSearchOpen(true);
+        return;
+      }
+
+      if (event.metaKey || event.ctrlKey || event.altKey || isEditingText) return;
+
+      if (event.key === "/") {
+        event.preventDefault();
+        setPage("log");
+        setMobileMore(false);
+        setSearchOpen(true);
+        return;
+      }
+
+      if (event.key.toLowerCase() === "n") {
+        event.preventDefault();
+        setEditSession(null);
+        setSessionModal(true);
+        setMobileMore(false);
       }
     };
     window.addEventListener("keydown", handleShortcut);
@@ -698,12 +752,32 @@ export const StudySprintDashboard = () => {
   const notify = (message: string) => setToast(message);
 
   const navigate = (next: Page) => {
-    setPage(next);
-    setMobileMore(false);
-    setSearchOpen(false);
-    setSubjectOpen(null);
-    setTopicOpen(null);
-    setPromptOpen(false);
+    if (next === page) {
+      setMobileMore(false);
+      return;
+    }
+
+    const updatePage = () => {
+      setPage(next);
+      setMobileMore(false);
+      setSearchOpen(false);
+      setSubjectOpen(null);
+      setTopicOpen(null);
+      setPromptOpen(false);
+    };
+
+    const transitionDocument = document as Document & {
+      startViewTransition?: (callback: () => void) => unknown;
+    };
+    const systemPrefersReducedMotion =
+      typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!reduceMotion && !systemPrefersReducedMotion && typeof transitionDocument.startViewTransition === "function") {
+      transitionDocument.startViewTransition(() => flushSync(updatePage));
+      return;
+    }
+
+    updatePage();
   };
 
   const openNewSession = () => {
@@ -834,7 +908,7 @@ export const StudySprintDashboard = () => {
       sessions: sessions.filter(s => !s.sample),
       tasks: tasks.filter(t => !t.sample),
       notes,
-      preferences: { weeklyGoal, dailyGoal, examDate, dark },
+      preferences: { weeklyGoal, dailyGoal, examDate, dark, reduceMotion },
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
@@ -922,6 +996,7 @@ export const StudySprintDashboard = () => {
           setExamDate(parsed.preferences.examDate);
         }
         if (typeof parsed.preferences.dark === "boolean") setDark(parsed.preferences.dark);
+        if (typeof parsed.preferences.reduceMotion === "boolean") setReduceMotion(parsed.preferences.reduceMotion);
       }
       setShowSample(false);
       notify("Backup imported.");
@@ -1072,6 +1147,7 @@ export const StudySprintDashboard = () => {
         ) : (
           <button
             className="ss-toolbar-button ss-search-trigger"
+            title="Search study sessions and topics (Ctrl/⌘ K or /)"
             onClick={() => {
               setSearchOpen(true);
               if (page !== "log") setPage("log");
@@ -1079,7 +1155,7 @@ export const StudySprintDashboard = () => {
           >
             <Icon name="search" size={16} />
             <span>Search</span>
-            <kbd>⌘ K</kbd>
+            <kbd>Ctrl/⌘ K</kbd>
           </button>
         )}
         <button className="ss-button primary" onClick={openNewSession}>
@@ -2236,7 +2312,7 @@ export const StudySprintDashboard = () => {
           </div>
 
           <div
-            className="ss-timer-ring"
+            className={`ss-timer-ring ${focusRunning ? "running" : ""}`}
             style={
               {
                 "--timer-progress": `${
@@ -2373,7 +2449,15 @@ export const StudySprintDashboard = () => {
               <strong>Reduce motion</strong>
               <span>Respect your system motion preference.</span>
             </div>
-            <span className="ss-system-value">System default</span>
+            <button
+              className={`ss-switch ${reduceMotion ? "on" : ""}`}
+              onClick={() => setReduceMotion(value => !value)}
+              aria-pressed={reduceMotion}
+              aria-label="Toggle reduced motion"
+              title={reduceMotion ? "Enable animations" : "Reduce animations"}
+            >
+              <i />
+            </button>
           </div>
         </Card>
 
@@ -2500,7 +2584,7 @@ export const StudySprintDashboard = () => {
   ];
 
   return (
-    <div className={`ss-app ${dark ? "ss-dark" : ""}`}>
+    <div className={`ss-app ${dark ? "ss-dark" : ""} ${reduceMotion ? "ss-reduce-motion" : ""}`}>
       <div className="ss-ambient-canvas" aria-hidden="true">
         <div className="ss-blob ss-blob-gold" />
         <div className="ss-blob ss-blob-sky" />
