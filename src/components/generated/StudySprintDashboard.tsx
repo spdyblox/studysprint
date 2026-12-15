@@ -650,6 +650,9 @@ export const StudySprintDashboard = () => {
         event.preventDefault();
         setPage("log");
         setMobileMore(false);
+        setSubjectOpen(null);
+        setTopicOpen(null);
+        setPromptOpen(false);
         setSearchOpen(true);
         return;
       }
@@ -660,6 +663,9 @@ export const StudySprintDashboard = () => {
         event.preventDefault();
         setPage("log");
         setMobileMore(false);
+        setSubjectOpen(null);
+        setTopicOpen(null);
+        setPromptOpen(false);
         setSearchOpen(true);
         return;
       }
@@ -773,8 +779,12 @@ export const StudySprintDashboard = () => {
       typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (!reduceMotion && !systemPrefersReducedMotion && typeof transitionDocument.startViewTransition === "function") {
-      transitionDocument.startViewTransition(() => flushSync(updatePage));
-      return;
+      try {
+        transitionDocument.startViewTransition(() => flushSync(updatePage));
+        return;
+      } catch {
+        // Fall through to the CSS entrance animation if the browser declines a transition.
+      }
     }
 
     updatePage();
@@ -2447,7 +2457,7 @@ export const StudySprintDashboard = () => {
           <div className="ss-setting-row">
             <div>
               <strong>Reduce motion</strong>
-              <span>Respect your system motion preference.</span>
+              <span>Turn off non-essential movement. System settings are always respected.</span>
             </div>
             <button
               className={`ss-switch ${reduceMotion ? "on" : ""}`}
