@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Create a production build with `npm run build`; Vite writes the static site to `dist/`. The original React and CSS source is stored in `source-chunks/` as a compressed text-safe archive and restored automatically by `expand-source.mjs` before development, build or preview. The restored `src/` files are the normal editable source files.
+Create a production build with `npm run build`; Vite writes the static site to `dist/`. The exported React and CSS source is bundled in `source-bundle.tar.gz` and restored automatically by `expand-source.mjs` before development, build or preview. The restored `src/` files are the normal editable source files. If a file uploader omits the archive, the script can also restore it from the optional text-safe files in `source-chunks/`.
 
 ## IAIB mandatory-feature checklist
 
