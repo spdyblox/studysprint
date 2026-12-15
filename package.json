@@ -4,12 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node expand-source.mjs",
-    "dev": "vite --host 0.0.0.0",
-    "prebuild": "node expand-source.mjs",
+    "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "vite build",
-    "prepreview": "node expand-source.mjs",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "react": "^19.0.0",
