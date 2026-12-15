@@ -526,13 +526,13 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
   return <section className={`ss-card ${className}`}>{children}</section>;
 }
 
-function Progress({ value, color = "blue" }: { value: number; color?: string }) {
+function Progress({ value, color = "blue", label }: { value: number; color?: string; label: string }) {
   const progress = Math.max(0, Math.min(100, value)) / 100;
   return (
     <div
       className="ss-progress"
       role="progressbar"
-      aria-label="Progress"
+      aria-label={label}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(progress * 100)}
@@ -1168,7 +1168,7 @@ export const StudySprintDashboard = () => {
             <kbd>Ctrl/⌘ K</kbd>
           </button>
         )}
-        <button className="ss-button primary" onClick={openNewSession}>
+        <button className="ss-button primary" onClick={openNewSession} title="Log a session (N)">
           <Icon name="plus" size={15} />
           <span>Log session</span>
         </button>
@@ -1281,7 +1281,10 @@ export const StudySprintDashboard = () => {
           </div>
           <div className="ss-metric-value">{formatMinutes(weekMinutes)}</div>
           <div className="ss-metric-foot">
-            <Progress value={weeklyGoal ? (weekMinutes / (weeklyGoal * 60)) * 100 : 0} />
+            <Progress
+              value={weeklyGoal ? (weekMinutes / (weeklyGoal * 60)) * 100 : 0}
+              label="Weekly study goal progress"
+            />
             <span>{Math.round((weekHours / weeklyGoal) * 100) || 0}% of {weeklyGoal}h goal</span>
           </div>
         </Card>
@@ -1406,7 +1409,11 @@ export const StudySprintDashboard = () => {
                     </span>
                     <strong>{formatMinutes(s.minutes)}</strong>
                   </div>
-                  <Progress value={weekMinutes ? (s.minutes / weekMinutes) * 100 : 0} color={`tone-${i % 5}`} />
+                  <Progress
+                    value={weekMinutes ? (s.minutes / weekMinutes) * 100 : 0}
+                    color={`tone-${i % 5}`}
+                    label={`${s.name} share of study time`}
+                  />
                 </div>
               ))}
             {weekSessions.length === 0 && (
@@ -1728,6 +1735,7 @@ export const StudySprintDashboard = () => {
                     <Progress
                       value={stat?.total ? Math.min(100, (stat.total / 240) * 100) : 0}
                       color={`tone-${i % 5}`}
+                      label={`${name} study progress`}
                     />
                   </div>
                   <small>{stat?.total ? `${formatMinutes(stat.total)} studied` : "No recorded sessions"}</small>
@@ -1761,7 +1769,10 @@ export const StudySprintDashboard = () => {
         </div>
         <div className="ss-plan-progress-right">
           <span>{todayTasks.length ? Math.round((doneTasks / todayTasks.length) * 100) : 0}%</span>
-          <Progress value={todayTasks.length ? (doneTasks / todayTasks.length) * 100 : 0} />
+          <Progress
+            value={todayTasks.length ? (doneTasks / todayTasks.length) * 100 : 0}
+            label="Today's task completion"
+          />
         </div>
       </Card>
 
@@ -2056,7 +2067,10 @@ export const StudySprintDashboard = () => {
             {formatMinutes(weekMinutes)}
             <span> / {weeklyGoal}h</span>
           </div>
-          <Progress value={(weekMinutes / (weeklyGoal * 60)) * 100} />
+          <Progress
+            value={(weekMinutes / (weeklyGoal * 60)) * 100}
+            label="Weekly study goal progress"
+          />
           <div className="ss-goal-hero-foot">
             <span>{formatMinutes(Math.max(0, weeklyGoal * 60 - weekMinutes))} remaining</span>
             <strong>{Math.round((weekMinutes / (weeklyGoal * 60)) * 100)}%</strong>
@@ -2240,7 +2254,11 @@ export const StudySprintDashboard = () => {
                     <span>{s.name}</span>
                     <strong>{s.confidence?.toFixed(1)} / 5</strong>
                   </div>
-                  <Progress value={(s.confidence ?? 0) * 20} color={`tone-${i % 5}`} />
+                  <Progress
+                    value={(s.confidence ?? 0) * 20}
+                    color={`tone-${i % 5}`}
+                    label={`${s.name} average confidence`}
+                  />
                 </div>
               ))}
           </div>
