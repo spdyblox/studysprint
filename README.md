@@ -1,6 +1,6 @@
 # StudySprint 1.2
 
-A responsive, local-first study planner built for the IAIB 2026 StudySprint brief. It runs entirely in the browser: no account, server, database, API key or third-party runtime service is required.
+A responsive, local-first study planner built for the IAIB 2026 StudySprint brief. Study records stay in the browser: no account, application server, database or API key is required. Optional web fonts are loaded from Google Fonts, with system font fallbacks.
 
 ## Run locally
 
@@ -13,7 +13,7 @@ Create a production build with `npm run build`; Vite writes the static site to `
 
 ## IAIB mandatory-feature checklist
 
-| IAIB feature | StudySprint 1.0 implementation |
+| IAIB feature | StudySprint 1.2 implementation |
 |---|---|
 | **F1 · Add an entry** | Session form captures date, subject, topic, positive minutes, confidence (1–5), and study mode. It rejects blank or oversized topics, invalid calendar dates, future dates, unsupported subjects/modes, non-integer minutes, values outside 1–1,440 minutes, and confidence outside 1–5. |
 | **F2 · Saved history** | All sessions are stored in browser `localStorage`, displayed newest first, and remain after refresh/reopening the same browser profile. |
