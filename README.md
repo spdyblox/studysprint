@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Create a production build with `npm run build`; Vite writes the static site to `dist/`. The application is built directly from the tracked files in `src/`; no archive extraction step is required.
+Create a production build with `npm run build`; TypeScript is checked first, then Vite writes the static site to `dist/`. The application is built directly from the tracked files in `src/`; no archive extraction step is required.
 
 ## IAIB mandatory-feature checklist
 
@@ -52,6 +52,7 @@ Do not enter passwords, API keys, or sensitive personal information.
 - **Browser APIs:** `localStorage` for on-device persistence, the View Transition API for supported route changes, and `matchMedia` for system motion preferences.
 - **GitHub:** public source repository and version history.
 - **Vercel:** static hosting and production deployment.
+- **GitHub Actions:** automated TypeScript type-checking and Vite production-build checks for pushes and pull requests.
 
 No external runtime API, analytics, authentication service or cloud database is used. The page currently loads DM Sans, Plus Jakarta Sans and JetBrains Mono from Google Fonts; system font fallbacks remain in place if that service is unavailable.
 
