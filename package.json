@@ -10,8 +10,12 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@paper-design/shaders-react": "0.0.84",
+    "framer-motion": "15.0.3",
+    "lucide-react": "1.94.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "react-router-dom": "7.18.7"
   },
   "devDependencies": {
     "@types/react": "^19.0.10",
